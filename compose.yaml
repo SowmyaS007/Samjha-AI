@@ -1,0 +1,11 @@
+services:
+  saarthi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+      LOVABLE_API_KEY: ${LOVABLE_API_KEY:-}
+    restart: unless-stopped
