@@ -1,6 +1,8 @@
 # Saarthi AI
 
-Implement exactly the screenshot and nothing else
+**Speak. Understand. Take the next step.
+
+AI-powered Margdarshak for official paperwork.**
 
 This project was built with [Lovable](https://lovable.dev).
 
