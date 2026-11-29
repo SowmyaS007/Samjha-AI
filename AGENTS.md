@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Saarthi AI project rules
+
+- Interface text lives in `src/lib/i18n.ts`, one entry per language for every key; components read it through `useSaarthi().t`, never hard-code copy. Why: the whole interface must follow the selected language.
+- Language, the current document and both conversations live in `SaarthiProvider` (`src/lib/saarthi-context.tsx`). Only the language (localStorage) and the AI explanation (sessionStorage) are kept in the browser; uploaded files are never stored. Why: privacy, and no accounts in the MVP.
+- AI calls go only through `src/lib/saarthi.server.ts` behind the server functions in `saarthi.functions.ts`, and return typed `{ ok, error }` results. Why: safety rules and the key stay on the server.
+- Upload limits are defined once in `src/lib/upload-rules.ts` and reused by the UI and the server schema. Why: one source for allowed types and size.
+- Voice uses the browser's own speech recognition and synthesis via `src/hooks/use-speech.ts`; every voice control needs a typed fallback and a visible "unavailable" state. Why: support varies by browser and language.
+- Demo content must carry the Demo badge and never be shown as AI analysis; AI output must carry the AI-generated badge and note. Why: required by the product brief.
