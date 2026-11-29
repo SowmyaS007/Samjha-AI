@@ -1,26 +1,132 @@
 # Saarthi AI
 
-**Speak. Understand. Take the next step.
+**Speak. Understand. Take the next step.**
 
-AI-powered Margdarshak for official paperwork.**
+Saarthi AI is a voice-first, multilingual paperwork guide that helps people understand official forms and notices in simpler language, identify information or documents requested, and work out practical next steps.
 
-This project was built with [Lovable](https://lovable.dev).
+> Saarthi AI is an independent informational assistant. It is not a government service and does not determine eligibility, verify documents, or submit applications.
 
-## Build with Lovable
+## What it does
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/47947571-d4d3-4089-9216-fd80ed102f80).
+- Upload a PDF, JPG, or PNG document (up to 5 MB).
+- Get an AI-generated explanation of the document's type, purpose, and key message.
+- See requested actions, potentially missing information, and a practical next-step checklist.
+- Download a plain-text checklist.
+- Ask follow-up questions about the uploaded document using text or voice.
+- Select English, Kannada, Hindi, Tamil, or Telugu for the guidance.
+- Listen to supported responses using browser speech synthesis.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+Voice recognition and spoken output depend on browser, device, and language support. Text interaction remains the fallback where speech features are unavailable.
 
-## Development
+## Demo flow
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+1. Open Saarthi AI and choose a language.
+2. Upload a sample or your own supported document.
+3. Review the explanation and action checklist.
+4. Download the checklist if needed.
+5. Open **Ask Saarthi** and ask a follow-up question by typing or speaking.
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+The sample notice is provided for demonstration. AI-generated explanations are informational and should be checked against the relevant official department or portal.
+
+## Technology
+
+- React 19 and TypeScript
+- TanStack Start and TanStack Router
+- Vite
+- Bun package manager (lockfile: `bun.lock`)
+- Tailwind CSS and shadcn/ui components
+- Lovable AI Gateway via `@lovable.dev/ai-gateway`
+- Browser speech recognition and speech synthesis APIs where supported
+
+## Run locally
+
+### Prerequisites
+
+- [Bun](https://bun.sh/) (version 1.x)
+- A Lovable AI Gateway key for AI-powered document explanations and chat when running outside the Lovable-managed environment.
+
+### Setup
+
+```bash
+git clone https://github.com/SowmyaS007/saarthi-ai.git
+cd saarthi-ai
+bun install --frozen-lockfile
 ```
+
+Create a local environment file:
+
+```bash
+cp .env.example .env
+```
+
+Add your Lovable AI Gateway key to `.env`:
+
+```dotenv
+LOVABLE_API_KEY=your_lovable_api_key
+```
+
+Keep this key private. It is used by server-side AI functions; do not expose it in client-side code or commit your real `.env` file.
+
+Start the development server:
+
+```bash
+bun run dev -- --host 0.0.0.0 --port 3000
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+## Run with Docker Compose
+
+### Prerequisites
+
+- Docker Desktop (or Docker Engine with the Docker Compose plugin)
+
+### Start
+
+```bash
+git clone https://github.com/SowmyaS007/saarthi-ai.git
+cd saarthi-ai
+cp .env.example .env
+```
+
+Edit `.env` and set `LOVABLE_API_KEY`, then run:
+
+```bash
+docker compose up --build
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+Stop the application with `Ctrl+C`, or run:
+
+```bash
+docker compose down
+```
+
+The included Compose configuration runs the TanStack Start/Vite development server inside the container so that the server-side AI functions are available for the hackathon demo. It is a reproducible demo/development setup, not a hardened production deployment.
+
+## Environment variables
+
+| Variable | Required for | Description |
+| --- | --- | --- |
+| `LOVABLE_API_KEY` | AI document explanation and Ask Saarthi | Server-side key used to authenticate with Lovable AI Gateway. Keep it secret. |
+
+The app may load without the key, but AI-powered requests will not work unless a valid key is available in the runtime environment. In a Lovable-managed environment, this key may be provisioned by the platform; for a self-hosted run, configure it as a server environment variable.
+
+## Privacy and safe use
+
+- Use sample or appropriately redacted documents for demos and testing.
+- Do not enter Aadhaar numbers, OTPs, PAN numbers, bank details, passwords, or government portal credentials.
+- Uploaded document content is sent to the configured AI service to generate an explanation. Do not upload sensitive personal documents unless you have reviewed and accepted the applicable service and data-handling terms.
+- Saarthi AI provides guidance, not legal advice or an official eligibility decision. Confirm deadlines, fees, eligibility, and submission requirements with the relevant government department.
+
+## Current scope and limitations
+
+This hackathon MVP focuses on explaining a user-provided document and guiding follow-up questions. It does not authenticate users with government systems, fetch private records, verify identity, submit applications, or guarantee an application outcome. Speech capabilities vary by browser and device.
+
+## Project
+
+- GitHub: https://github.com/SowmyaS007/saarthi-ai
+- Built with [Lovable](https://lovable.dev)
+- AI Gateway information: [TanStack AI — Lovable AI Gateway adapter](https://github.com/TanStack/ai/blob/main/docs/adapters/lovable.md)
+
