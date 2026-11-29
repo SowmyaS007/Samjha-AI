@@ -3,8 +3,8 @@ FROM oven/bun:1
 
 WORKDIR /app
 
-# Install dependencies from the committed Bun lockfile for repeatable builds.
-COPY package.json bun.lock ./
+# Install dependencies from the committed Bun lockfile and project install settings.
+COPY package.json bun.lock bunfig.toml ./
 RUN bun install --frozen-lockfile
 
 COPY . .
