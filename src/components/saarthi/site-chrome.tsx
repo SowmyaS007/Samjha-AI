@@ -11,7 +11,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4">
         <Link
           to="/"
-          aria-label="Saarthi AI"
+          aria-label="Samjha AI"
           className="rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Logo />
