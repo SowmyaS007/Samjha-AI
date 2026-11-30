@@ -15,8 +15,8 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/upload")({
   head: () =>
     pageHead(
-      "Upload a document — Saarthi AI",
-      "Upload a PDF, JPG or PNG of a form or notice and Saarthi will explain it in simple words.",
+      "Upload a document — Samjha AI",
+      "Upload a PDF, JPG or PNG of a form or notice and Samjha will explain it in simple words.",
     ),
   component: Upload,
 });
