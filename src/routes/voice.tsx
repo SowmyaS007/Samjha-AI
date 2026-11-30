@@ -8,7 +8,7 @@ import { useSaarthi } from "@/lib/saarthi-context";
 export const Route = createFileRoute("/voice")({
   head: () =>
     pageHead(
-      "Talk to Saarthi — Saarthi AI",
+      "Talk to Samjha — Samjha AI",
       "Ask about official paperwork by voice or text, and hear the answer in your language.",
     ),
   component: Voice,
