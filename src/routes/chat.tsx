@@ -12,7 +12,7 @@ import { useSaarthi } from "@/lib/saarthi-context";
 export const Route = createFileRoute("/chat")({
   head: () =>
     pageHead(
-      "Ask Saarthi — Saarthi AI",
+      "Ask Samjha — Samjha AI",
       "Ask follow-up questions about your document by voice or text.",
     ),
   component: Chat,
