@@ -14,8 +14,8 @@ import { useSaarthi } from "@/lib/saarthi-context";
 export const Route = createFileRoute("/dashboard")({
   head: () =>
     pageHead(
-      "Dashboard — Saarthi AI",
-      "Talk to Saarthi, upload a document, or try a fictional sample notice.",
+      "Dashboard — Samjha AI",
+      "Talk to Samjha, upload a document, or try a fictional sample notice.",
     ),
   component: Dashboard,
 });
