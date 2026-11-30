@@ -83,14 +83,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Saarthi AI — your guide for official paperwork" },
+      { title: "Samjha AI — your guide for official paperwork" },
       {
         name: "description",
         content:
-          "Saarthi AI explains official forms and notices in simple words, in English, Kannada, Hindi, Tamil or Telugu, and tells you what to do next.",
+          "Samjha AI explains official forms and notices in simple words, in English, Kannada, Hindi, Tamil or Telugu, and tells you what to do next.",
       },
-      { name: "author", content: "Saarthi AI" },
-      { property: "og:title", content: "Saarthi AI — your guide for official paperwork" },
+      { name: "author", content: "Samjha AI" },
+      { property: "og:title", content: "Samjha AI — your guide for official paperwork" },
       {
         property: "og:description",
         content: "Speak. Understand. Take the next step.",
