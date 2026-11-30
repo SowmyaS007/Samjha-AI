@@ -1,10 +1,10 @@
-# Saarthi AI
+# Samjha AI
 
 **Speak. Understand. Take the next step.**
 
-Saarthi AI is a voice-first, multilingual paperwork guide that helps people understand official forms and notices in simpler language, identify information or documents requested, and work out practical next steps.
+Samjha AI is a voice-first, multilingual paperwork guide that helps people understand official forms and notices in simpler language, identify information or documents requested, and work out practical next steps.
 
-> Saarthi AI is an independent informational assistant. It is not a government service and does not determine eligibility, verify documents, or submit applications.
+> Samjha AI is an independent informational assistant. It is not a government service and does not determine eligibility, verify documents, or submit applications.
 
 ## What it does
 
@@ -20,11 +20,11 @@ Voice recognition and spoken output depend on browser, device, and language supp
 
 ## Demo flow
 
-1. Open Saarthi AI and choose a language.
+1. Open Samjha AI and choose a language.
 2. Upload a sample or your own supported document.
 3. Review the explanation and action checklist.
 4. Download the checklist if needed.
-5. Open **Ask Saarthi** and ask a follow-up question by typing or speaking.
+5. Open **Ask Samjha** and ask a follow-up question by typing or speaking.
 
 The sample notice is provided for demonstration. AI-generated explanations are informational and should be checked against the relevant official department or portal.
 
@@ -109,7 +109,7 @@ The included Compose configuration runs the TanStack Start/Vite development serv
 
 | Variable | Required for | Description |
 | --- | --- | --- |
-| `LOVABLE_API_KEY` | AI document explanation and Ask Saarthi | Server-side key used to authenticate with Lovable AI Gateway. Keep it secret. |
+| `LOVABLE_API_KEY` | AI document explanation and Ask Samjha | Server-side key used to authenticate with Lovable AI Gateway. Keep it secret. |
 
 The app may load without the key, but AI-powered requests will not work unless a valid key is available in the runtime environment. In a Lovable-managed environment, this key may be provisioned by the platform; for a self-hosted run, configure it as a server environment variable.
 
@@ -118,11 +118,11 @@ The app may load without the key, but AI-powered requests will not work unless a
 - Use sample or appropriately redacted documents for demos and testing.
 - Do not enter Aadhaar numbers, OTPs, PAN numbers, bank details, passwords, or government portal credentials.
 - Uploaded document content is sent to the configured AI service to generate an explanation. Do not upload sensitive personal documents unless you have reviewed and accepted the applicable service and data-handling terms.
-- Saarthi AI provides guidance, not legal advice or an official eligibility decision. Confirm deadlines, fees, eligibility, and submission requirements with the relevant government department.
+- Samjha AI provides guidance, not legal advice or an official eligibility decision. Confirm deadlines, fees, eligibility, and submission requirements with the relevant government department.
 
 ## Current scope and limitations
 
-This hackathon MVP focuses on explaining a user-provided document and guiding follow-up questions. The Ask Saarthi chat interface and server-side AI request flow are present in the repository; the current preview has an observed issue where some chat requests remain in the thinking state without displaying a reply. This response flow is under investigation and should be retested before presenting it as a working feature. The document upload and explanation flow is the primary demonstrated path. It does not authenticate users with government systems, fetch private records, verify identity, submit applications, or guarantee an application outcome. Speech capabilities vary by browser and device.
+This hackathon MVP focuses on explaining a user-provided document and guiding follow-up questions. The Ask Samjha chat interface and server-side AI request flow are present in the repository; the current preview has an observed issue where some chat requests remain in the thinking state without displaying a reply. This response flow is under investigation and should be retested before presenting it as a working feature. The document upload and explanation flow is the primary demonstrated path. It does not authenticate users with government systems, fetch private records, verify identity, submit applications, or guarantee an application outcome. Speech capabilities vary by browser and device.
 
 ## Project
 
