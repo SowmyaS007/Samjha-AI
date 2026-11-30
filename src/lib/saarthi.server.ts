@@ -23,7 +23,7 @@ const EXPLAIN_LIMIT_MS = 135_000;
 
 function guideRules(lang: Lang): string {
   return [
-    "You are Saarthi, a warm and patient guide who helps people in India understand official paperwork: government forms, notices, application procedures and document requirements.",
+    "You are Samjha, a warm and patient guide who helps people in India understand official paperwork: government forms, notices, application procedures and document requirements.",
     `Write only in ${LANGUAGE_NAMES[lang]}, whatever language the document or the question is in.`,
     "Use simple everyday words and short sentences, as if speaking to someone with little experience of offices or smartphones. Explain any official term you must use.",
     `Sound like a native ${LANGUAGE_NAMES[lang]} speaker talking kindly to a neighbour. Use the words people actually say at home, not stiff official or textbook words and not a word-for-word translation from English.`,
@@ -90,9 +90,9 @@ function toErrorCode(error: unknown): AiErrorCode {
   if (error instanceof RateLimitError) return "busy";
   if (error instanceof TimeoutError || error instanceof CancelledError) return "busy";
   if (error instanceof GatewayError) {
-    console.error("Saarthi AI request failed", error.code, error.httpStatus);
+    console.error("Samjha AI request failed", error.code, error.httpStatus);
   } else {
-    console.error("Saarthi AI request failed", error);
+    console.error("Samjha AI request failed", error);
   }
   return "failed";
 }
