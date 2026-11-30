@@ -12,8 +12,8 @@ import { SAMPLE_NOTICE_NAME, SAMPLE_NOTICE_TEXT } from "@/lib/sample-notice";
 export const Route = createFileRoute("/sample")({
   head: () =>
     pageHead(
-      "Sample document (demo) — Saarthi AI",
-      "See how Saarthi explains a fictional deficiency notice. Every name and number in it is made up.",
+      "Sample document (demo) — Samjha AI",
+      "See how Samjha explains a fictional deficiency notice. Every name and number in it is made up.",
     ),
   component: Sample,
 });
