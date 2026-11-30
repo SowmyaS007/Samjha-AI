@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/explanation")({
   head: () =>
     pageHead(
-      "Your document explained — Saarthi AI",
+      "Your document explained — Samjha AI",
       "What your document is, what it says, what is missing and what to do next.",
     ),
   component: Explanation,
@@ -98,7 +98,7 @@ function Explanation() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "saarthi-checklist.txt";
+    link.download = "samjha-checklist.txt";
     document.body.appendChild(link);
     link.click();
     link.remove();
