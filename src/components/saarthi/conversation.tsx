@@ -8,6 +8,7 @@ import { SPEECH_CODES } from "@/lib/languages";
 import { errorText, useSaarthi } from "@/lib/saarthi-context";
 import { askSaarthi } from "@/lib/saarthi.functions";
 import type { AiErrorCode, ChatMessage } from "@/lib/saarthi-types";
+import { ASK_TIMEOUT_MS, TimedOutError, withTimeout } from "@/lib/with-timeout";
 import { cn } from "@/lib/utils";
 import { LogoMark } from "./logo";
 import { MicButton } from "./mic-button";
@@ -40,7 +41,9 @@ export function Conversation({
   const { lang, t } = useSaarthi();
   const speechCode = SPEECH_CODES[lang];
   const ask = useServerFn(askSaarthi);
-  const { mutateAsync, isPending } = useMutation({ mutationFn: ask });
+  const { mutateAsync } = useMutation({ mutationFn: ask });
+  // Own flag rather than the request's: the controls come back in `finally`, whatever happens.
+  const [busy, setBusy] = useState(false);
   const tts = useSpeechSynthesis();
   const [input, setInput] = useState("");
   const [error, setError] = useState<AiErrorCode | null>(null);
@@ -61,6 +64,7 @@ export function Conversation({
       const text = raw.trim().slice(0, 4000);
       if (!text || busyRef.current) return;
       busyRef.current = true;
+      setBusy(true);
       setError(null);
       stopSpeaking();
       const next: ChatMessage[] = [...messagesRef.current, { role: "user", content: text }];
@@ -68,13 +72,18 @@ export function Conversation({
       setMessages(next);
       setInput("");
       try {
-        const result = await mutateAsync({
-          data: {
-            language: lang,
-            messages: next.slice(-12),
-            ...(documentContext ? { documentContext } : {}),
-          },
-        });
+        const result = await withTimeout(
+          (signal) =>
+            mutateAsync({
+              data: {
+                language: lang,
+                messages: next.slice(-12),
+                ...(documentContext ? { documentContext } : {}),
+              },
+              signal,
+            }),
+          ASK_TIMEOUT_MS,
+        );
         if (result.ok) {
           const reply = result.reply.slice(0, 4000);
           const withReply: ChatMessage[] = [...next, { role: "assistant", content: reply }];
@@ -87,13 +96,23 @@ export function Conversation({
         } else {
           setError(result.error);
         }
-      } catch {
-        setError("failed");
+      } catch (caught) {
+        setError(caught instanceof TimedOutError ? "busy" : "failed");
       } finally {
         busyRef.current = false;
+        setBusy(false);
       }
     },
-    [documentContext, lang, mutateAsync, setMessages, speak, speechCode, stopSpeaking, ttsSupported],
+    [
+      documentContext,
+      lang,
+      mutateAsync,
+      setMessages,
+      speak,
+      speechCode,
+      stopSpeaking,
+      ttsSupported,
+    ],
   );
 
   const recognition = useSpeechRecognition(speechCode, (heard) => void send(heard));
@@ -107,7 +126,7 @@ export function Conversation({
 
   useEffect(() => {
     if (messages.length > 0) endRef.current?.scrollIntoView({ block: "nearest" });
-  }, [messages.length, isPending]);
+  }, [messages.length, busy]);
 
   const toggleMic = () => {
     if (recognition.listening) {
@@ -129,10 +148,12 @@ export function Conversation({
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
+    recognition.cancel();
     void send(input);
   };
 
   const micUnavailable = recognition.supported === false;
+  const canSpeak = ttsSupported === true && tts.hasVoiceFor(speechCode);
   const showExamples = examples && examples.length > 0 && messages.length === 0;
 
   const bubble = (index: number, role: ChatMessage["role"], content: string) => {
@@ -151,7 +172,7 @@ export function Conversation({
         >
           <span className="sr-only">{mine ? `${t.you}: ` : "Saarthi: "}</span>
           <p className="whitespace-pre-wrap break-words">{content}</p>
-          {!mine && ttsSupported && (
+          {!mine && canSpeak && (
             <Button
               type="button"
               variant="ghost"
@@ -182,8 +203,11 @@ export function Conversation({
             <button
               key={example}
               type="button"
-              disabled={isPending}
-              onClick={() => void send(example)}
+              disabled={busy}
+              onClick={() => {
+                recognition.cancel();
+                void send(example);
+              }}
               className="cursor-pointer rounded-full border border-teal/50 bg-teal-soft px-4 py-2 text-left text-sm font-medium text-teal-strong transition-colors hover:bg-accent disabled:opacity-50"
             >
               {example}
@@ -199,7 +223,7 @@ export function Conversation({
           <div className="flex justify-center pb-4">
             <MicButton
               listening={recognition.listening}
-              disabled={recognition.supported !== true || isPending}
+              disabled={recognition.supported !== true || busy}
               onClick={toggleMic}
               startLabel={t.startSpeaking}
               stopLabel={t.stop}
@@ -224,7 +248,7 @@ export function Conversation({
                 </span>
               )}
             </>
-          ) : isPending ? (
+          ) : busy ? (
             <>
               <Loader2 className="size-4 animate-spin text-primary" aria-hidden="true" />
               <span>{t.thinking}</span>
@@ -248,7 +272,7 @@ export function Conversation({
             <MicButton
               size="md"
               listening={recognition.listening}
-              disabled={recognition.supported !== true || isPending}
+              disabled={recognition.supported !== true || busy}
               onClick={toggleMic}
               startLabel={t.startSpeaking}
               stopLabel={t.stop}
@@ -266,7 +290,7 @@ export function Conversation({
             type="submit"
             size="xl"
             className="shrink-0 px-4 sm:px-6"
-            disabled={isPending || !input.trim()}
+            disabled={busy || !input.trim()}
           >
             <Send />
             <span className="hidden sm:inline">{t.send}</span>
@@ -278,7 +302,7 @@ export function Conversation({
           {micUnavailable && <Notice>{t.voiceUnavailable}</Notice>}
           {recognition.problem === "blocked" && <Notice tone="warning">{t.micBlocked}</Notice>}
           {recognition.problem === "failed" && <Notice tone="warning">{t.errGeneric}</Notice>}
-          {(ttsSupported === false || (ttsSupported && !tts.hasVoiceFor(speechCode))) && (
+          {ttsSupported !== null && !canSpeak && (
             <p className="text-center text-xs text-muted-foreground">{t.ttsUnavailable}</p>
           )}
         </div>

@@ -10,6 +10,8 @@ export const analysisSchema = z.object({
   actions: z.array(z.string()),
   missing: z.array(z.string()),
   nextSteps: z.array(z.string()),
+  // Written to be heard, not read. Optional: explanations saved before it existed lack it.
+  spokenExplanation: z.string().optional(),
 });
 export type Analysis = z.infer<typeof analysisSchema>;
 

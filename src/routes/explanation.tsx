@@ -85,9 +85,12 @@ function Explanation() {
   const { analysis } = doc;
   const source = doc.source;
 
+  const canSpeak = tts.supported === true && tts.hasVoiceFor(SPEECH_CODES[doc.lang]);
+
   const toggleListen = () => {
     if (tts.speaking) tts.stop();
-    else tts.speak(buildSpokenText(analysis, t), SPEECH_CODES[doc.lang]);
+    else
+      tts.speak(analysis.spokenExplanation ?? buildSpokenText(analysis, t), SPEECH_CODES[doc.lang]);
   };
 
   const download = () => {
@@ -148,17 +151,12 @@ function Explanation() {
             {t.askSaarthi}
           </Link>
         </Button>
-        <Button
-          size="xl"
-          variant="secondary"
-          disabled={tts.supported !== true}
-          onClick={toggleListen}
-        >
+        <Button size="xl" variant="secondary" disabled={!canSpeak} onClick={toggleListen}>
           {tts.speaking ? <Square fill="currentColor" /> : <Volume2 />}
           {tts.speaking ? t.stop : t.listenExplanation}
         </Button>
       </div>
-      {(tts.supported === false || (tts.supported && !tts.hasVoiceFor(SPEECH_CODES[doc.lang]))) && (
+      {tts.supported !== null && !canSpeak && (
         <p className="text-sm text-muted-foreground">{t.ttsUnavailable}</p>
       )}
 
@@ -184,7 +182,11 @@ function Explanation() {
           )}
         </Section>
 
-        <Section letter="D" title={t.secMissing} tone={analysis.missing.length > 0 ? "warning" : "plain"}>
+        <Section
+          letter="D"
+          title={t.secMissing}
+          tone={analysis.missing.length > 0 ? "warning" : "plain"}
+        >
           {analysis.missing.length === 0 ? (
             <p className="text-muted-foreground">{t.secNone}</p>
           ) : (
@@ -215,7 +217,12 @@ function Explanation() {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <Button size="xl" variant="outline" className="border-primary/40 text-primary" onClick={download}>
+        <Button
+          size="xl"
+          variant="outline"
+          className="border-primary/40 text-primary"
+          onClick={download}
+        >
           <Download />
           {t.download}
         </Button>

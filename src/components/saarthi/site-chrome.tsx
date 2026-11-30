@@ -9,7 +9,11 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-card/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4">
-        <Link to="/" aria-label="Saarthi AI" className="rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+        <Link
+          to="/"
+          aria-label="Saarthi AI"
+          className="rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+        >
           <Logo />
         </Link>
         <LanguageSelect />

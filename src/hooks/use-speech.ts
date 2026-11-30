@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { pickVoice, speechChunks } from "@/lib/speech-voice";
 
 type RecognitionAlternative = { transcript: string };
 type RecognitionResult = ArrayLike<RecognitionAlternative> & { isFinal: boolean };
@@ -26,14 +27,20 @@ function recognitionCtor(): RecognitionCtor | undefined {
 
 export type RecognitionProblem = "blocked" | "failed" | null;
 
+/** One listening session. `finish` releases the microphone and is safe to call twice. */
+type Session = { recognition: Recognition; finish: (deliver: boolean) => void };
+
+const MAX_LISTEN_MS = 30_000;
+/** Some browsers never report that listening ended; after this long it is ended for them. */
+const END_GRACE_MS = 2_500;
+
 /** Browser speech-to-text. `supported` is null until the browser has been checked. */
 export function useSpeechRecognition(langCode: string, onFinal: (text: string) => void) {
   const [supported, setSupported] = useState<boolean | null>(null);
   const [listening, setListening] = useState(false);
   const [interim, setInterim] = useState("");
   const [problem, setProblem] = useState<RecognitionProblem>(null);
-  const recognitionRef = useRef<Recognition | null>(null);
-  const heardRef = useRef("");
+  const sessionRef = useRef<Session | null>(null);
   const onFinalRef = useRef(onFinal);
 
   useEffect(() => {
@@ -43,71 +50,91 @@ export function useSpeechRecognition(langCode: string, onFinal: (text: string) =
   useEffect(() => {
     setSupported(Boolean(recognitionCtor()));
     return () => {
-      const recognition = recognitionRef.current;
-      if (recognition) {
-        recognition.onend = null;
-        recognition.onresult = null;
-        recognition.onerror = null;
-        recognition.abort();
-      }
+      sessionRef.current?.finish(false);
     };
   }, []);
 
   const start = useCallback(() => {
     const Ctor = recognitionCtor();
-    if (!Ctor || recognitionRef.current) return;
+    if (!Ctor || sessionRef.current) return;
     const recognition = new Ctor();
     recognition.lang = langCode;
     recognition.continuous = false;
     recognition.interimResults = true;
-    heardRef.current = "";
-    recognition.onresult = (event) => {
-      let heard = "";
-      for (let i = 0; i < event.results.length; i += 1) {
-        const alternative = event.results[i]?.[0];
-        if (alternative) heard += alternative.transcript;
+
+    let heard = "";
+    let done = false;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+
+    const finish = (deliver: boolean) => {
+      if (done) return;
+      done = true;
+      timers.forEach(clearTimeout);
+      recognition.onresult = null;
+      recognition.onerror = null;
+      recognition.onend = null;
+      try {
+        recognition.abort();
+      } catch {
+        // Already stopped.
       }
-      heardRef.current = heard;
-      setInterim(heard);
-    };
-    recognition.onerror = (event) => {
-      if (event.error === "no-speech" || event.error === "aborted") return;
-      const blocked = ["not-allowed", "service-not-allowed", "audio-capture"];
-      setProblem(blocked.includes(event.error) ? "blocked" : "failed");
-    };
-    recognition.onend = () => {
-      recognitionRef.current = null;
+      if (sessionRef.current?.recognition === recognition) sessionRef.current = null;
       setListening(false);
       setInterim("");
-      const heard = heardRef.current.trim();
-      heardRef.current = "";
-      if (heard) onFinalRef.current(heard);
+      const text = heard.trim();
+      if (deliver && text) onFinalRef.current(text);
     };
-    recognitionRef.current = recognition;
+
+    recognition.onresult = (event) => {
+      let text = "";
+      for (let i = 0; i < event.results.length; i += 1) {
+        const alternative = event.results[i]?.[0];
+        if (alternative) text += alternative.transcript;
+      }
+      heard = text;
+      setInterim(text);
+    };
+    recognition.onerror = (event) => {
+      if (event.error !== "no-speech" && event.error !== "aborted") {
+        const blocked = ["not-allowed", "service-not-allowed", "audio-capture"];
+        setProblem(blocked.includes(event.error) ? "blocked" : "failed");
+      }
+      // "end" normally follows an error; do not depend on it.
+      timers.push(setTimeout(() => finish(true), 1_000));
+    };
+    recognition.onend = () => finish(true);
+
+    sessionRef.current = { recognition, finish };
     setProblem(null);
     setInterim("");
     try {
       recognition.start();
       setListening(true);
+      timers.push(setTimeout(() => finish(true), MAX_LISTEN_MS));
     } catch {
-      recognitionRef.current = null;
+      finish(false);
       setProblem("failed");
     }
   }, [langCode]);
 
+  /** Stops listening and sends what was heard. */
   const stop = useCallback(() => {
-    recognitionRef.current?.stop();
+    const session = sessionRef.current;
+    if (!session) return;
+    try {
+      session.recognition.stop();
+    } catch {
+      // Already stopped.
+    }
+    setTimeout(() => session.finish(true), END_GRACE_MS);
   }, []);
 
-  return { supported, listening, interim, problem, start, stop };
-}
+  /** Stops listening and throws away what was heard. */
+  const cancel = useCallback(() => {
+    sessionRef.current?.finish(false);
+  }, []);
 
-/** Splits long text so browsers that cut off long utterances still read all of it. */
-function sentences(text: string): string[] {
-  return text
-    .split(/(?<=[.!?।])\s+|\n+/)
-    .map((part) => part.trim())
-    .filter(Boolean);
+  return { supported, listening, interim, problem, start, stop, cancel };
 }
 
 /** Browser text-to-speech. `supported` is null until the browser has been checked. */
@@ -115,7 +142,18 @@ export function useSpeechSynthesis() {
   const [supported, setSupported] = useState<boolean | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [voicesChecked, setVoicesChecked] = useState(false);
   const runRef = useRef(0);
+  // Browsers stop sending "end" events for utterances nothing refers to any more.
+  const liveRef = useRef<SpeechSynthesisUtterance[]>([]);
+  const watchRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const clearWatch = useCallback(() => {
+    if (watchRef.current !== null) {
+      clearInterval(watchRef.current);
+      watchRef.current = null;
+    }
+  }, []);
 
   useEffect(() => {
     if (!("speechSynthesis" in window)) {
@@ -124,65 +162,102 @@ export function useSpeechSynthesis() {
     }
     setSupported(true);
     const synth = window.speechSynthesis;
-    const load = () => setVoices(synth.getVoices());
+    const load = () => {
+      const list = synth.getVoices();
+      setVoices(list);
+      if (list.length > 0) setVoicesChecked(true);
+    };
     load();
     synth.addEventListener("voiceschanged", load);
+    // Voices arrive a moment after the page opens; after this the list is taken as final.
+    const settle = setTimeout(() => setVoicesChecked(true), 2_000);
     return () => {
+      clearTimeout(settle);
       synth.removeEventListener("voiceschanged", load);
+      runRef.current += 1;
+      clearWatch();
+      liveRef.current = [];
       synth.cancel();
     };
-  }, []);
-
-  const findVoice = useCallback(
-    (langCode: string) => {
-      const prefix = langCode.slice(0, 2).toLowerCase();
-      const normalised = (voice: SpeechSynthesisVoice) => voice.lang.replace("_", "-").toLowerCase();
-      return (
-        voices.find((voice) => normalised(voice) === langCode.toLowerCase()) ??
-        voices.find((voice) => normalised(voice).startsWith(prefix))
-      );
-    },
-    [voices],
-  );
+  }, [clearWatch]);
 
   const stop = useCallback(() => {
     runRef.current += 1;
+    clearWatch();
+    liveRef.current = [];
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     setSpeaking(false);
-  }, []);
+  }, [clearWatch]);
 
+  /** Speaks the text with the best native voice. Returns false when nothing could be spoken. */
   const speak = useCallback(
-    (text: string, langCode: string) => {
-      if (!("speechSynthesis" in window)) return;
+    (text: string, langCode: string): boolean => {
+      if (!("speechSynthesis" in window)) return false;
       const synth = window.speechSynthesis;
-      synth.cancel();
-      const run = (runRef.current += 1);
-      const parts = sentences(text);
-      if (parts.length === 0) return;
-      const voice = findVoice(langCode);
-      setSpeaking(true);
-      parts.forEach((part, index) => {
+      runRef.current += 1;
+      const run = runRef.current;
+      clearWatch();
+      if (synth.speaking || synth.pending) synth.cancel();
+
+      const voice = pickVoice(synth.getVoices(), langCode);
+      const parts = speechChunks(text);
+      if (!voice || parts.length === 0) {
+        liveRef.current = [];
+        setSpeaking(false);
+        return false;
+      }
+
+      const finish = () => {
+        if (run !== runRef.current) return;
+        clearWatch();
+        liveRef.current = [];
+        setSpeaking(false);
+      };
+
+      const utterances = parts.map((part, index) => {
         const utterance = new SpeechSynthesisUtterance(part);
-        utterance.lang = langCode;
-        if (voice) utterance.voice = voice;
+        utterance.voice = voice;
+        utterance.lang = voice.lang.replace("_", "-");
         utterance.rate = 0.95;
-        const finish = () => {
-          if (run === runRef.current && index === parts.length - 1) setSpeaking(false);
+        utterance.pitch = 1;
+        utterance.onend = () => {
+          if (index === parts.length - 1) finish();
         };
-        utterance.onend = finish;
-        utterance.onerror = () => {
-          if (run === runRef.current) setSpeaking(false);
+        utterance.onerror = (event) => {
+          if (event.error === "interrupted" || event.error === "canceled") return;
+          if (run === runRef.current) synth.cancel();
+          finish();
         };
-        synth.speak(utterance);
+        return utterance;
       });
+      liveRef.current = utterances;
+      setSpeaking(true);
+      synth.resume();
+      utterances.forEach((utterance) => synth.speak(utterance));
+
+      // Safety net: some browsers never report the end of speech. When the browser
+      // itself says it is silent, or far too much time has passed, speaking is over.
+      const started = Date.now();
+      const limit = 20_000 + text.length * 150;
+      let idleTicks = 0;
+      watchRef.current = setInterval(() => {
+        if (run !== runRef.current) return;
+        idleTicks = synth.speaking || synth.pending ? 0 : idleTicks + 1;
+        if (idleTicks >= 4 || Date.now() - started > limit) {
+          synth.cancel();
+          finish();
+        }
+      }, 500);
+      return true;
     },
-    [findVoice],
+    [clearWatch],
   );
 
-  /** False only once voices have loaded and none matches the language. */
+  /** False once the device's voices are known and none of them speaks this language. */
   const hasVoiceFor = useCallback(
-    (langCode: string) => voices.length === 0 || Boolean(findVoice(langCode)),
-    [voices, findVoice],
+    (langCode: string) =>
+      voices.length === 0 ? !voicesChecked : pickVoice(voices, langCode) !== null,
+    [voices, voicesChecked],
   );
 
   return { supported, speaking, speak, stop, hasVoiceFor };
