@@ -1,6 +1,6 @@
 # Samjha AI
 
-**Speak. Understand. Take the next step.**
+**. Understand.ACT. Move Forward.**
 
 Samjha AI is a voice-first, multilingual paperwork guide that helps people understand official forms and notices in simpler language, identify information or documents requested, and work out practical next steps.
 
@@ -48,8 +48,8 @@ The sample notice is provided for demonstration. AI-generated explanations are i
 ### Setup
 
 ```bash
-git clone https://github.com/SowmyaS007/saarthi-ai.git
-cd saarthi-ai
+git clone https://github.com/SowmyaS007/samjha-ai.git
+cd samjha-ai
 bun install --frozen-lockfile
 ```
 
@@ -84,8 +84,8 @@ Open [http://localhost:3000](http://localhost:3000).
 ### Start
 
 ```bash
-git clone https://github.com/SowmyaS007/saarthi-ai.git
-cd saarthi-ai
+git clone https://github.com/SowmyaS007/samjha-ai.git
+cd samjha-ai
 cp .env.example .env
 ```
 
@@ -126,7 +126,7 @@ This hackathon MVP focuses on explaining a user-provided document and guiding fo
 
 ## Project
 
-- GitHub: https://github.com/SowmyaS007/saarthi-ai
+- GitHub: https://github.com/SowmyaS007/samjha-ai
 - Built with [Lovable](https://lovable.dev)
 - AI Gateway information: [TanStack AI — Lovable AI Gateway adapter](https://github.com/TanStack/ai/blob/main/docs/adapters/lovable.md)
 
