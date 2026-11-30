@@ -9,8 +9,8 @@ import { useSaarthi } from "@/lib/saarthi-context";
 export const Route = createFileRoute("/")({
   head: () =>
     pageHead(
-      "Saarthi AI — Speak. Understand. Take the next step.",
-      "Saarthi helps you understand official documents, see what is missing and know what to do next, in your own language.",
+      "Samjha AI — Speak. Understand. Take the next step.",
+      "Samjha helps you understand official documents, see what is missing and know what to do next, in your own language.",
     ),
   component: Welcome,
 });
