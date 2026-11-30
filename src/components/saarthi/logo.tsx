@@ -39,7 +39,7 @@ export function Logo({ large = false }: { large?: boolean }) {
           large ? "text-4xl sm:text-5xl" : "text-xl",
         )}
       >
-        Saarthi <span className="text-primary">AI</span>
+        Samjha <span className="text-primary">AI</span>
       </span>
     </span>
   );
