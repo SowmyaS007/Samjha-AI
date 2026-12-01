@@ -8,7 +8,6 @@ import { SPEECH_CODES } from "@/lib/languages";
 import { errorText, useSaarthi } from "@/lib/saarthi-context";
 import { askSaarthi } from "@/lib/saarthi.functions";
 import type { AiErrorCode, ChatMessage } from "@/lib/saarthi-types";
-import { ASK_TIMEOUT_MS, TimedOutError, withTimeout } from "@/lib/with-timeout";
 import { cn } from "@/lib/utils";
 import { LogoMark } from "./logo";
 import { MicButton } from "./mic-button";
@@ -72,18 +71,13 @@ export function Conversation({
       setMessages(next);
       setInput("");
       try {
-        const result = await withTimeout(
-          (signal) =>
-            mutateAsync({
-              data: {
-                language: lang,
-                messages: next.slice(-12),
-                ...(documentContext ? { documentContext } : {}),
-              },
-              signal,
-            }),
-          ASK_TIMEOUT_MS,
-        );
+        const result = await mutateAsync({
+          data: {
+            language: lang,
+            messages: next.slice(-12),
+            ...(documentContext ? { documentContext } : {}),
+          },
+        });
         if (result.ok) {
           const reply = result.reply.slice(0, 4000);
           const withReply: ChatMessage[] = [...next, { role: "assistant", content: reply }];
@@ -96,8 +90,8 @@ export function Conversation({
         } else {
           setError(result.error);
         }
-      } catch (caught) {
-        setError(caught instanceof TimedOutError ? "busy" : "failed");
+      } catch {
+        setError("failed");
       } finally {
         busyRef.current = false;
         setBusy(false);

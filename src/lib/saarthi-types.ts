@@ -44,6 +44,6 @@ export const askInputSchema = z.object({
   documentContext: z.string().max(12_000).optional(),
 });
 
-export type AiErrorCode = "busy" | "credits" | "failed" | "not_document";
+export type AiErrorCode = "busy" | "credits" | "failed" | "not_document" | "not_configured";
 export type AnalyzeResult = { ok: true; analysis: Analysis } | { ok: false; error: AiErrorCode };
 export type AskResult = { ok: true; reply: string } | { ok: false; error: AiErrorCode };

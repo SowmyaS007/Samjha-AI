@@ -43,7 +43,7 @@ The sample notice is provided for demonstration. AI-generated explanations are i
 ### Prerequisites
 
 - [Bun](https://bun.sh/) (version 1.x)
-- A Lovable AI Gateway key for AI-powered document explanations and chat when running outside the Lovable-managed environment.
+- For AI-powered document explanations and chat: a valid `LOVABLE_API_KEY` in the server environment. Inside Lovable (preview and published app) this key is created and managed by the platform automatically. Lovable does not document a way to view or copy it for use outside Lovable, so a local or Docker run starts and shows every screen, but shows an "AI is not set up on this server" notice until a valid key is present.
 
 ### Setup
 
@@ -111,7 +111,11 @@ The included Compose configuration runs the TanStack Start/Vite development serv
 | --- | --- | --- |
 | `LOVABLE_API_KEY` | AI document explanation and Ask Samjha | Server-side key used to authenticate with Lovable AI Gateway. Keep it secret. |
 
-The app may load without the key, but AI-powered requests will not work unless a valid key is available in the runtime environment. In a Lovable-managed environment, this key may be provisioned by the platform; for a self-hosted run, configure it as a server environment variable.
+The app starts without the key. In that case every screen shows a notice that AI is not set up, and document explanation and Ask Samjha return the same clear message instead of a generic error; the upload controls stay usable so the request can be retried once a key is configured. The placeholder value from `.env.example` is treated as "no key".
+
+The key is read only on the server, by `@lovable.dev/ai-gateway`, at the moment an AI request is made. It is never sent to the browser and must never be put in a `VITE_*` variable. The server log line `Samjha AI is not configured: set a valid LOVABLE_API_KEY…` means the key is missing or was rejected.
+
+With Docker Compose, put the key in a `.env` file next to `compose.yaml` (or export it in your shell) and restart the container: `docker compose up --build`.
 
 ## Privacy and safe use
 

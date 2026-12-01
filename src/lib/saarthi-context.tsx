@@ -145,5 +145,6 @@ export function errorText(t: Strings, code: AiErrorCode): string {
   if (code === "busy") return t.errBusy;
   if (code === "credits") return t.errCredits;
   if (code === "not_document") return t.errNotDocument;
+  if (code === "not_configured") return t.errNotConfigured;
   return t.errGeneric;
 }

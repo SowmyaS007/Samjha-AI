@@ -13,7 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SaarthiProvider } from "../lib/saarthi-context";
-import { SiteFooter, SiteHeader } from "../components/saarthi/site-chrome";
+import { AiStatusBanner, SiteFooter, SiteHeader } from "../components/saarthi/site-chrome";
 
 function NotFoundComponent() {
   return (
@@ -141,6 +141,7 @@ function RootComponent() {
       <SaarthiProvider>
         <div className="flex min-h-screen flex-col">
           <SiteHeader />
+          <AiStatusBanner />
           <main className="flex-1">
             <Outlet />
           </main>

@@ -37,3 +37,5 @@ use the editor.
 - Upload limits are defined once in `src/lib/upload-rules.ts` and reused by the UI and the server schema. Why: one source for allowed types and size.
 - Voice uses the browser's own speech recognition and synthesis via `src/hooks/use-speech.ts`; every voice control needs a typed fallback and a visible "unavailable" state. Why: support varies by browser and language.
 - Demo content must carry the Demo badge and never be shown as AI analysis; AI output must carry the AI-generated badge and note. Why: required by the product brief.
+- AI calls stream (`streamResponse`) and are read to the end on the server, with no time limits or abort timers. Why: a cancelled AI call still bills, and one long silent request can be cut off by the host.
+- A missing or placeholder `LOVABLE_API_KEY` must surface as the `not_configured` result and the in-app notice, never as a generic error; the app must still start without the key. Why: self-hosted and Docker runs have no platform-managed key.

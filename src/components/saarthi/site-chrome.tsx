@@ -1,9 +1,13 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { useSaarthi } from "@/lib/saarthi-context";
+import { getAiStatus } from "@/lib/saarthi.functions";
 import { LanguageSelect } from "./language-select";
 import { Logo } from "./logo";
+import { Notice } from "./notice";
 
 export function SiteHeader() {
   return (
@@ -19,6 +23,24 @@ export function SiteHeader() {
         <LanguageSelect />
       </div>
     </header>
+  );
+}
+
+/** Shown on every screen while the server has no AI key, so nobody waits for an answer that cannot come. */
+export function AiStatusBanner() {
+  const { t } = useSaarthi();
+  const fetchStatus = useServerFn(getAiStatus);
+  const { data } = useQuery({
+    queryKey: ["ai-status"],
+    queryFn: () => fetchStatus(),
+    staleTime: Number.POSITIVE_INFINITY,
+    retry: false,
+  });
+  if (!data || data.configured) return null;
+  return (
+    <div className="mx-auto w-full max-w-3xl px-4 pt-4" data-testid="ai-not-configured">
+      <Notice tone="warning">{t.errNotConfigured}</Notice>
+    </div>
   );
 }
 

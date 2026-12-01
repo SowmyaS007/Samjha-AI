@@ -4,7 +4,6 @@ import { useCallback, useState } from "react";
 import { useSaarthi } from "@/lib/saarthi-context";
 import { analyzeDocument } from "@/lib/saarthi.functions";
 import type { AiErrorCode, DocSource } from "@/lib/saarthi-types";
-import { EXPLAIN_TIMEOUT_MS, TimedOutError, withTimeout } from "@/lib/with-timeout";
 
 /** Sends a document to the AI and, on success, makes it the current document. */
 export function useExplain() {
@@ -19,10 +18,7 @@ export function useExplain() {
       setError(null);
       setPending(true);
       try {
-        const result = await withTimeout(
-          (signal) => mutateAsync({ data: { language: lang, source }, signal }),
-          EXPLAIN_TIMEOUT_MS,
-        );
+        const result = await mutateAsync({ data: { language: lang, source } });
         if (result.ok) {
           setDoc({
             name,
@@ -34,8 +30,8 @@ export function useExplain() {
           return true;
         }
         setError(result.error);
-      } catch (caught) {
-        setError(caught instanceof TimedOutError ? "busy" : "failed");
+      } catch {
+        setError("failed");
       } finally {
         setPending(false);
       }
