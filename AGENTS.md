@@ -29,7 +29,7 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-## Saarthi AI project rules
+## Samjha AI project rules
 
 - Interface text lives in `src/lib/i18n.ts`, one entry per language for every key; components read it through `useSaarthi().t`, never hard-code copy. Why: the whole interface must follow the selected language.
 - Language, the current document and both conversations live in `SaarthiProvider` (`src/lib/saarthi-context.tsx`). Only the language (localStorage) and the AI explanation (sessionStorage) are kept in the browser; uploaded files are never stored. Why: privacy, and no accounts in the MVP.

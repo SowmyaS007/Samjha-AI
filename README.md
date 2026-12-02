@@ -126,7 +126,7 @@ With Docker Compose, put the key in a `.env` file next to `compose.yaml` (or exp
 
 ## Current scope and limitations
 
-This hackathon MVP focuses on explaining a user-provided document and guiding follow-up questions. The Ask Samjha chat interface and server-side AI request flow are present in the repository; the current preview has an observed issue where some chat requests remain in the thinking state without displaying a reply. This response flow is under investigation and should be retested before presenting it as a working feature. The document upload and explanation flow is the primary demonstrated path. It does not authenticate users with government systems, fetch private records, verify identity, submit applications, or guarantee an application outcome. Speech capabilities vary by browser and device.
+This hackathon MVP focuses on explaining a user-provided document and guiding follow-up questions. Ask Samjha follow-up questions work by voice and by text; an earlier issue where the chat stayed in the thinking state after a reply has been fixed. The document upload and explanation flow is the primary demonstrated path. It does not authenticate users with government systems, fetch private records, verify identity, submit applications, or guarantee an application outcome. Speech capabilities vary by browser and device.
 
 ## Project
 

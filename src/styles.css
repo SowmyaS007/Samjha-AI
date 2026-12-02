@@ -82,7 +82,7 @@
 }
 
 :root {
-  /* Saarthi AI: deep navy, bright blue and white, with soft teal and light grey. */
+  /* Samjha AI: deep navy, bright blue and white, with soft teal and light grey. */
   --radius: 0.875rem;
   --navy: oklch(0.25 0.075 262);
   --navy-foreground: oklch(0.985 0.003 250);

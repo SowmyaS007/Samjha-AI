@@ -6,7 +6,7 @@ type DocInfo = { name: string; isSample: boolean; analysis: Analysis };
 /** The downloadable next-steps checklist, as plain text that opens on any phone or computer. */
 export function buildChecklistText(doc: DocInfo, t: Strings): string {
   const { analysis } = doc;
-  const lines: string[] = [`Saarthi AI — ${t.secNext}`, doc.name];
+  const lines: string[] = [`Samjha AI — ${t.secNext}`, doc.name];
   if (doc.isSample) lines.push(`${t.demoBadge}: ${t.demoNote}`);
   lines.push("", `${t.secWhat} ${analysis.documentType}`, "", t.secNext);
   analysis.nextSteps.forEach((step, index) => lines.push(`[ ] ${index + 1}. ${step}`));

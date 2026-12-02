@@ -164,7 +164,7 @@ export function Conversation({
               : "rounded-bl-md border border-border bg-card text-card-foreground shadow-xs",
           )}
         >
-          <span className="sr-only">{mine ? `${t.you}: ` : "Saarthi: "}</span>
+          <span className="sr-only">{mine ? `${t.you}: ` : "Samjha: "}</span>
           <p className="whitespace-pre-wrap break-words">{content}</p>
           {!mine && canSpeak && (
             <Button
@@ -185,7 +185,7 @@ export function Conversation({
 
   return (
     <div className="space-y-5">
-      <ul className="space-y-4" aria-label="Saarthi">
+      <ul className="space-y-4" aria-label="Samjha">
         {bubble(INTRO_INDEX, "assistant", intro)}
         {messages.map((message, index) => bubble(index, message.role, message.content))}
       </ul>

@@ -1,4 +1,4 @@
-# Demo/development container for Saarthi AI.
+# Demo/development container for Samjha AI.
 FROM oven/bun:1
 
 WORKDIR /app

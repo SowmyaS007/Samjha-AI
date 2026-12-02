@@ -8,7 +8,7 @@ export function isAllowedType(type: string): type is UploadMimeType {
   return (ALLOWED_UPLOAD_TYPES as readonly string[]).includes(type);
 }
 
-/** Saarthi accepts PDF, JPG and PNG documents up to the size limit. */
+/** Samjha accepts PDF, JPG and PNG documents up to the size limit. */
 export function checkUpload(file: { type: string; size: number }): UploadCheck {
   if (!isAllowedType(file.type)) return "type";
   if (file.size <= 0 || file.size > MAX_UPLOAD_BYTES) return "size";
